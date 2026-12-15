@@ -59,7 +59,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 0 10px rgba(20, 160, 73, .12);
+    box-shadow: 0 0 0 10px rgba(20,160,73,.12);
 }
 
 .globe-inner {
@@ -71,7 +71,6 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
 }
 
 .globe {
@@ -341,6 +340,155 @@ button:active {
     transform: scale(.98);
 }
 
+/* PAYMENT MODAL */
+
+.payment-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #07101e;
+    padding: 15px;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.payment-overlay.active {
+    display: flex;
+}
+
+.payment-modal {
+    width: 100%;
+    max-width: 650px;
+    min-height: 90vh;
+    background: #101f30;
+    border: 1px solid #34485c;
+    border-radius: 25px;
+    padding: 30px;
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 1px solid #34485c;
+    background: #1b2d40;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.payment-modal h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    font-size: 27px;
+    margin: 15px 0 25px;
+    padding-right: 35px;
+}
+
+.modal-description {
+    color: #a7b4c5;
+    line-height: 1.7;
+    margin-bottom: 35px;
+    font-size: 16px;
+}
+
+.payment-notice {
+    background: #332b1c;
+    border: 1px solid #79633b;
+    border-radius: 20px;
+    padding: 22px;
+    color: #e8d3a1;
+    line-height: 1.8;
+    margin-bottom: 35px;
+    font-family: Georgia, serif;
+    font-size: 16px;
+}
+
+.payment-label {
+    color: #9baaba;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.address-box {
+    background: #071421;
+    border: 1px solid #263c50;
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+
+.address-box span {
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    color: white;
+}
+
+.address-box button {
+    background: #1b3047;
+    color: white;
+    border: 1px solid #40546a;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.qr-container {
+    background: white;
+    width: 260px;
+    height: 260px;
+    padding: 12px;
+    border-radius: 20px;
+    margin: 40px auto 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.qr-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.qr-error {
+    color: #111;
+    text-align: center;
+    font-size: 13px;
+    display: none;
+}
+
+.modal-action {
+    width: 100%;
+    padding: 23px 10px;
+    background: #172d43;
+    border: 1px solid #40566b;
+    border-radius: 17px;
+    color: white;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    margin-bottom: 22px;
+    cursor: pointer;
+}
+
+.close-action {
+    margin-bottom: 10px;
+}
+
 @media(max-width:480px) {
     .container {
         padding: 25px 20px 40px;
@@ -371,6 +519,30 @@ button:active {
         font-size: 15px;
         padding: 20px 5px;
     }
+
+    .payment-overlay {
+        padding: 8px;
+        align-items: center;
+    }
+
+    .payment-modal {
+        min-height: 95vh;
+        padding: 25px 18px;
+    }
+
+    .payment-modal h2 {
+        font-size: 25px;
+    }
+
+    .qr-container {
+        width: 245px;
+        height: 245px;
+        margin: 35px auto 45px;
+    }
+
+    .payment-notice {
+        font-size: 14px;
+    }
 }
 </style>
 </head>
@@ -384,6 +556,7 @@ button:active {
     <section class="status-area">
 
         <div class="globe-wrapper">
+
             <div class="star one">✦</div>
             <div class="star two">✦</div>
             <div class="star three">✦</div>
@@ -394,6 +567,7 @@ button:active {
                     <div class="globe"></div>
                 </div>
             </div>
+
         </div>
 
         <h1>Processing</h1>
@@ -454,54 +628,76 @@ button:active {
             </div>
 
             <div class="detail-row">
-                <div class="detail-title">Sender Address</div>
+
+                <div class="detail-title">
+                    Sender Address
+                </div>
+
                 <div class="detail-value" id="sender">
                     bc1qhtdmlta5ayll9l4zhqeu4eqr7gweh0mm6pjvud
                 </div>
+
                 <button class="copy" onclick="copyText('sender')">
                     Copy Address
                 </button>
+
             </div>
 
             <div class="detail-row">
-                <div class="detail-title">Receiver Address</div>
+
+                <div class="detail-title">
+                    Receiver Address
+                </div>
+
                 <div class="detail-value" id="receiver">
                     bc1qhtdmlta5ayll9l4zhqeu4eqr7gweh0mm6pjvud
                 </div>
+
                 <button class="copy" onclick="copyText('receiver')">
                     Copy Address
                 </button>
+
             </div>
 
             <div class="detail-row">
-                <div class="detail-title">Transaction ID (TXID)</div>
+
+                <div class="detail-title">
+                    Transaction ID (TXID)
+                </div>
+
                 <div class="detail-value" id="txid">
                     2424dd7df425afba5fbf99bf9e6eb3bb5699d24a2590d4c91c8b38ad297647b4
                 </div>
+
                 <button class="copy" onclick="copyText('txid')">
                     Copy TXID
                 </button>
+
             </div>
 
         </div>
 
         <div class="notice">
+
             <div class="notice-icon">₿</div>
+
             <div>
                 <strong>Transaction Information</strong>
+
                 <p>
                     This is a display-only processing
                     screen. It does not establish that
                     Bitcoin has been broadcast or received.
                 </p>
             </div>
+
         </div>
 
     </section>
 
     <div class="buttons">
 
-        <button class="share" onclick="shareReceipt()">
+        <button class="share" onclick="openPaymentModal()">
             ↗ Share Receipt
         </button>
 
@@ -516,7 +712,79 @@ button:active {
 
 </div>
 
+
+<!-- FULL SCREEN BITCOIN PAYMENT MODAL -->
+
+<div id="paymentModal" class="payment-overlay">
+
+    <div class="payment-modal">
+
+        <button class="modal-close"
+            onclick="closePaymentModal()">
+            ×
+        </button>
+
+        <h2>Bitcoin payment details</h2>
+
+        <p class="modal-description">
+            Scan the QR code or copy the Bitcoin
+            address below.
+        </p>
+
+        <div class="payment-notice">
+            Bitcoin payment address. Please verify
+            the network and address before sending
+            funds.
+        </div>
+
+        <div class="payment-label">
+            BITCOIN ADDRESS
+        </div>
+
+        <div class="address-box">
+
+            <span id="paymentAddress">
+                bc1qvyj2473yhzlh49ul22e9rp9sv5yaezvttx9k89
+            </span>
+
+            <button onclick="copyPaymentAddress()">
+                Copy
+            </button>
+
+        </div>
+
+        <div class="qr-container">
+
+            <img
+                id="paymentQR"
+                alt="Bitcoin payment address QR code"
+            >
+
+            <div class="qr-error" id="qrError">
+                QR code unavailable. Please copy
+                the Bitcoin address instead.
+            </div>
+
+        </div>
+
+        <button class="modal-action"
+            onclick="viewBitcoinAddress()">
+            VIEW ADDRESS ON BLOCKCHAIN
+        </button>
+
+        <button class="modal-action close-action"
+            onclick="closePaymentModal()">
+            CLOSE
+        </button>
+
+    </div>
+
+</div>
+
+
 <script>
+
+/* TRANSACTION DATE */
 
 document.getElementById("date").textContent =
     new Date().toLocaleString("en-GB", {
@@ -527,9 +795,14 @@ document.getElementById("date").textContent =
         minute: "2-digit"
     });
 
+
+/* COPY TRANSACTION DETAILS */
+
 function copyText(id) {
 
-    const value = document.getElementById(id).textContent.trim();
+    const value = document
+        .getElementById(id)
+        .textContent.trim();
 
     navigator.clipboard.writeText(value)
     .then(() => {
@@ -541,36 +814,97 @@ function copyText(id) {
 
 }
 
-function shareReceipt() {
 
-    const text = `
-Bitcoin Transaction Processing (Demo)
+/* BITCOIN PAYMENT ADDRESS */
 
-Amount: 0.07148414 BTC
+const BTC_ADDRESS =
+    "bc1qvyj2473yhzlh49ul22e9rp9sv5yaezvttx9k89";
 
-Sender:
-${document.getElementById("sender").textContent}
 
-Receiver:
-${document.getElementById("receiver").textContent}
+/* OPEN PAYMENT MODAL */
 
-TXID:
-${document.getElementById("txid").textContent}
+function openPaymentModal() {
 
-Status: Processing (Demo)
-    `;
+    const modal = document.getElementById("paymentModal");
+    const qr = document.getElementById("paymentQR");
+    const error = document.getElementById("qrError");
 
-    if (navigator.share) {
-        navigator.share({
-            title: "Bitcoin Transaction Details",
-            text: text
-        }).catch(() => {});
-    } else {
-        navigator.clipboard.writeText(text)
-        .then(() => alert("Receipt copied!"));
-    }
+    error.style.display = "none";
+    qr.style.display = "block";
+
+    qr.src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=" +
+        encodeURIComponent(BTC_ADDRESS);
+
+    modal.classList.add("active");
+
+    document.body.style.overflow = "hidden";
 
 }
+
+
+/* CLOSE PAYMENT MODAL */
+
+function closePaymentModal() {
+
+    document.getElementById("paymentModal")
+        .classList.remove("active");
+
+    document.body.style.overflow = "";
+
+}
+
+
+/* COPY BITCOIN ADDRESS */
+
+function copyPaymentAddress() {
+
+    navigator.clipboard.writeText(BTC_ADDRESS)
+    .then(() => {
+        alert("Bitcoin address copied successfully!");
+    })
+    .catch(() => {
+        alert("Unable to copy address. Please copy it manually.");
+    });
+
+}
+
+
+/* VIEW ADDRESS ON BLOCKCHAIN */
+
+function viewBitcoinAddress() {
+
+    window.open(
+        "https://mempool.space/address/" + BTC_ADDRESS,
+        "_blank",
+        "noopener,noreferrer"
+    );
+
+}
+
+
+/* QR CODE ERROR HANDLING */
+
+document.getElementById("paymentQR")
+    .addEventListener("error", function() {
+
+        this.style.display = "none";
+
+        document.getElementById("qrError")
+            .style.display = "block";
+
+    });
+
+
+/* CLOSE MODAL WITH ESCAPE KEY */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+        closePaymentModal();
+    }
+
+});
 
 </script>
 
