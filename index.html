@@ -1,0 +1,578 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#00102e">
+<title>Bitcoin Transaction Processing</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #00102e;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 680px;
+    margin: auto;
+    padding: 25px 25px 45px;
+}
+
+.help {
+    text-align: right;
+    color: #ffdc63;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 115px;
+}
+
+.status-area {
+    text-align: center;
+    margin-bottom: 70px;
+}
+
+.globe-wrapper {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.globe-outer {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: #075a35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 10px rgba(20, 160, 73, .12);
+}
+
+.globe-inner {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: #087c39;
+    border: 7px solid #22c64b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.globe {
+    width: 65px;
+    height: 65px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    position: relative;
+    animation: spin 2s linear infinite;
+}
+
+.globe:before {
+    content: "";
+    position: absolute;
+    width: 25px;
+    height: 59px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    left: 17px;
+    top: 0;
+}
+
+.globe:after {
+    content: "";
+    position: absolute;
+    width: 58px;
+    height: 22px;
+    border-top: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    top: 19px;
+    left: 0;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.star {
+    position: absolute;
+    color: #ffd21c;
+    font-size: 25px;
+}
+
+.star.one { top: -10px; left: -10px; }
+.star.two { top: 10px; right: -15px; font-size: 18px; }
+.star.three { bottom: 10px; left: -18px; font-size: 17px; }
+.star.four { bottom: -18px; right: -20px; }
+
+h1 {
+    font-size: 39px;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+.subtitle {
+    color: #9ca9bf;
+    font-size: 20px;
+    line-height: 1.5;
+    max-width: 550px;
+    margin: auto;
+}
+
+.demo-label {
+    display: inline-block;
+    color: #ffdc63;
+    background: rgba(255,220,99,.10);
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-top: 16px;
+}
+
+.receipt {
+    background: #111e38;
+    border-radius: 22px;
+    padding: 32px 25px 28px;
+    margin-bottom: 110px;
+}
+
+.amount {
+    text-align: center;
+    font-size: 35px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.coin {
+    text-align: center;
+    color: #a5b0c2;
+    font-size: 16px;
+    margin-top: -22px;
+    margin-bottom: 30px;
+}
+
+.recipient {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.network {
+    text-align: center;
+    color: #9ba8bd;
+    font-size: 17px;
+    margin-bottom: 30px;
+}
+
+.network span {
+    color: #f7931a;
+    font-weight: bold;
+}
+
+.date {
+    text-align: center;
+    color: #8794aa;
+    font-size: 16px;
+    margin-bottom: 35px;
+}
+
+.timeline {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin: 0 20px 40px;
+}
+
+.timeline:before {
+    content: "";
+    position: absolute;
+    height: 5px;
+    background: #315174;
+    left: 12px;
+    right: 12px;
+    top: 18px;
+}
+
+.step {
+    text-align: center;
+    width: 33.33%;
+    position: relative;
+    z-index: 1;
+}
+
+.circle {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    background: #087d40;
+    border: 4px solid #36c76b;
+    margin: 0 auto 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.circle.pending {
+    background: #24344c;
+    border-color: #72849e;
+}
+
+.step p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #fff;
+}
+
+.details {
+    background: #0b172e;
+    border-radius: 13px;
+    padding: 20px 16px;
+    margin-bottom: 25px;
+}
+
+.detail-heading {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
+
+.detail-row {
+    margin-bottom: 22px;
+}
+
+.detail-row:last-child {
+    margin-bottom: 0;
+}
+
+.detail-title {
+    color: #8998af;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.detail-value {
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    color: #fff;
+}
+
+.copy {
+    border: none;
+    background: #263b59;
+    color: #ffdc63;
+    padding: 7px 12px;
+    border-radius: 6px;
+    margin-top: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.notice {
+    background: #29204e;
+    border-radius: 12px;
+    padding: 17px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.notice-icon {
+    font-size: 30px;
+}
+
+.notice strong {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 16px;
+}
+
+.notice p {
+    color: #c6c4dc;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.buttons button {
+    flex: 1;
+    padding: 22px 10px;
+    border: none;
+    border-radius: 15px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.share {
+    background: #19263d;
+    color: #ffdc63;
+}
+
+.done {
+    background: #ffda62;
+    color: #111;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+@media(max-width:480px) {
+    .container {
+        padding: 25px 20px 40px;
+    }
+
+    .help {
+        margin-bottom: 110px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .subtitle {
+        font-size: 17px;
+    }
+
+    .receipt {
+        padding: 28px 17px;
+        margin-bottom: 90px;
+    }
+
+    .step p {
+        font-size: 12px;
+    }
+
+    .buttons button {
+        font-size: 15px;
+        padding: 20px 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="help">Need Help?</div>
+
+    <section class="status-area">
+
+        <div class="globe-wrapper">
+            <div class="star one">✦</div>
+            <div class="star two">✦</div>
+            <div class="star three">✦</div>
+            <div class="star four">✦</div>
+
+            <div class="globe-outer">
+                <div class="globe-inner">
+                    <div class="globe"></div>
+                </div>
+            </div>
+        </div>
+
+        <h1>Processing</h1>
+
+        <p class="subtitle">
+            Your Bitcoin transaction is being displayed
+            as pending. Blockchain confirmation must
+            be independently verified.
+        </p>
+
+        <div class="demo-label">
+            TRANSACTION STATUS DEMO
+        </div>
+
+    </section>
+
+    <section class="receipt">
+
+        <div class="amount">0.07148414 BTC</div>
+
+        <div class="coin">
+            <span>₿</span> Bitcoin Network
+        </div>
+
+        <div class="recipient">Bitcoin Transaction</div>
+
+        <div class="network">
+            <span>●</span> BTC
+        </div>
+
+        <div class="date" id="date">
+            Transaction details
+        </div>
+
+        <div class="timeline">
+
+            <div class="step">
+                <div class="circle">✓</div>
+                <p>Details<br>entered</p>
+            </div>
+
+            <div class="step">
+                <div class="circle pending">◷</div>
+                <p>Processing<br>pending</p>
+            </div>
+
+            <div class="step">
+                <div class="circle pending">○</div>
+                <p>Blockchain<br>verification</p>
+            </div>
+
+        </div>
+
+        <div class="details">
+
+            <div class="detail-heading">
+                Transaction Details
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-title">Sender Address</div>
+                <div class="detail-value" id="sender">
+                    bc1qhtdmlta5ayll9l4zhqeu4eqr7gweh0mm6pjvud
+                </div>
+                <button class="copy" onclick="copyText('sender')">
+                    Copy Address
+                </button>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-title">Receiver Address</div>
+                <div class="detail-value" id="receiver">
+                    bc1qhtdmlta5ayll9l4zhqeu4eqr7gweh0mm6pjvud
+                </div>
+                <button class="copy" onclick="copyText('receiver')">
+                    Copy Address
+                </button>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-title">Transaction ID (TXID)</div>
+                <div class="detail-value" id="txid">
+                    2424dd7df425afba5fbf99bf9e6eb3bb5699d24a2590d4c91c8b38ad297647b4
+                </div>
+                <button class="copy" onclick="copyText('txid')">
+                    Copy TXID
+                </button>
+            </div>
+
+        </div>
+
+        <div class="notice">
+            <div class="notice-icon">₿</div>
+            <div>
+                <strong>Transaction Information</strong>
+                <p>
+                    This is a display-only processing
+                    screen. It does not establish that
+                    Bitcoin has been broadcast or received.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="buttons">
+
+        <button class="share" onclick="shareReceipt()">
+            ↗ Share Receipt
+        </button>
+
+        <button class="done" onclick="window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        })">
+            Done
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+document.getElementById("date").textContent =
+    new Date().toLocaleString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+function copyText(id) {
+
+    const value = document.getElementById(id).textContent.trim();
+
+    navigator.clipboard.writeText(value)
+    .then(() => {
+        alert("Copied successfully!");
+    })
+    .catch(() => {
+        alert("Unable to copy. Please select the text manually.");
+    });
+
+}
+
+function shareReceipt() {
+
+    const text = `
+Bitcoin Transaction Processing (Demo)
+
+Amount: 0.07148414 BTC
+
+Sender:
+${document.getElementById("sender").textContent}
+
+Receiver:
+${document.getElementById("receiver").textContent}
+
+TXID:
+${document.getElementById("txid").textContent}
+
+Status: Processing (Demo)
+    `;
+
+    if (navigator.share) {
+        navigator.share({
+            title: "Bitcoin Transaction Details",
+            text: text
+        }).catch(() => {});
+    } else {
+        navigator.clipboard.writeText(text)
+        .then(() => alert("Receipt copied!"));
+    }
+
+}
+
+</script>
+
+</body>
+</html>
